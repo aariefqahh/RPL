@@ -1,0 +1,478 @@
+{% extends 'security/base.html' %}
+
+{% block title %}Beranda - Sistem Keamanan Data UMKM{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Input Data Sistem Keamanan Data UMKM</h2>
+    <p class="text-muted">Pilih salah satu jenis data di bawah ini, isi form, lalu klik "Simpan" &mdash; data akan langsung tersimpan ke database.</p>
+</div>
+
+<ul class="nav nav-tabs flex-wrap" id="entitasTab" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#umkm" type="button">1. UMKM <span class="badge bg-secondary">{{ jumlah.umkm }}</span></button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#pengguna" type="button">2. Pengguna <span class="badge bg-secondary">{{ jumlah.pengguna }}</span></button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#aset_data" type="button">3. Aset Data <span class="badge bg-secondary">{{ jumlah.aset_data }}</span></button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#log_akses" type="button">4. Log Akses <span class="badge bg-secondary">{{ jumlah.log_akses }}</span></button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#perangkat" type="button">5. Perangkat <span class="badge bg-secondary">{{ jumlah.perangkat }}</span></button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#kontrol_keamanan" type="button">6. Kontrol Keamanan <span class="badge bg-secondary">{{ jumlah.kontrol_keamanan }}</span></button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#backup" type="button">7. Backup <span class="badge bg-secondary">{{ jumlah.backup }}</span></button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#ancaman" type="button">8. Ancaman <span class="badge bg-secondary">{{ jumlah.ancaman }}</span></button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#insiden" type="button">9. Insiden <span class="badge bg-secondary">{{ jumlah.insiden }}</span></button>
+    </li>
+</ul>
+
+<div class="tab-content border border-top-0 p-4 bg-white shadow-sm" id="entitasTabContent">
+
+    {# ================= 1. UMKM ================= #}
+    <div class="tab-pane fade show active" id="umkm" role="tabpanel">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <h5>Tambah UMKM</h5>
+                <form method="post" action="{% url 'tambah_data' 'umkm' %}">
+                    {% csrf_token %}
+                    {% for field in forms.umkm %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors|striptags }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan</button>
+                </form>
+            </div>
+            <div class="col-lg-7">
+                <h5>Daftar UMKM</h5>
+                <div class="table-responsive">
+                <table class="table table-striped table-sm">
+                    <thead><tr><th>ID</th><th>Nama UMKM</th><th>Sektor</th><th>Alamat</th><th></th></tr></thead>
+                    <tbody>
+                    {% for row in data.umkm %}
+                        <tr>
+                            <td>{{ row.id_umkm }}</td>
+                            <td>{{ row.nama_umkm }}</td>
+                            <td>{{ row.sektor_usaha }}</td>
+                            <td>{{ row.alamat }}</td>
+                            <td>
+                                <form method="post" action="{% url 'hapus_data' 'umkm' row.id_umkm %}" onsubmit="return confirm('Hapus data ini?');">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5" class="text-muted text-center">Belum ada data.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ================= 2. PENGGUNA ================= #}
+    <div class="tab-pane fade" id="pengguna" role="tabpanel">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <h5>Tambah Pengguna</h5>
+                <form method="post" action="{% url 'tambah_data' 'pengguna' %}">
+                    {% csrf_token %}
+                    {% for field in forms.pengguna %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors|striptags }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan</button>
+                </form>
+            </div>
+            <div class="col-lg-7">
+                <h5>Daftar Pengguna</h5>
+                <div class="table-responsive">
+                <table class="table table-striped table-sm">
+                    <thead><tr><th>ID</th><th>Nama</th><th>Peran</th><th>Email</th><th>UMKM</th><th></th></tr></thead>
+                    <tbody>
+                    {% for row in data.pengguna %}
+                        <tr>
+                            <td>{{ row.id_pengguna }}</td>
+                            <td>{{ row.nama }}</td>
+                            <td>{{ row.peran }}</td>
+                            <td>{{ row.email }}</td>
+                            <td>{{ row.umkm }}</td>
+                            <td>
+                                <form method="post" action="{% url 'hapus_data' 'pengguna' row.id_pengguna %}" onsubmit="return confirm('Hapus data ini?');">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6" class="text-muted text-center">Belum ada data.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ================= 3. ASET DATA ================= #}
+    <div class="tab-pane fade" id="aset_data" role="tabpanel">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <h5>Tambah Aset Data</h5>
+                <form method="post" action="{% url 'tambah_data' 'aset_data' %}">
+                    {% csrf_token %}
+                    {% for field in forms.aset_data %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors|striptags }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan</button>
+                </form>
+            </div>
+            <div class="col-lg-7">
+                <h5>Daftar Aset Data</h5>
+                <div class="table-responsive">
+                <table class="table table-striped table-sm">
+                    <thead><tr><th>ID</th><th>Nama Data</th><th>Jenis</th><th>Sensitivitas</th><th>UMKM</th><th></th></tr></thead>
+                    <tbody>
+                    {% for row in data.aset_data %}
+                        <tr>
+                            <td>{{ row.id_data }}</td>
+                            <td>{{ row.nama_data }}</td>
+                            <td>{{ row.jenis_data }}</td>
+                            <td>{{ row.tingkat_sensitivitas }}</td>
+                            <td>{{ row.umkm }}</td>
+                            <td>
+                                <form method="post" action="{% url 'hapus_data' 'aset_data' row.id_data %}" onsubmit="return confirm('Hapus data ini?');">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6" class="text-muted text-center">Belum ada data.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ================= 4. LOG AKSES ================= #}
+    <div class="tab-pane fade" id="log_akses" role="tabpanel">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <h5>Tambah Log Akses</h5>
+                <form method="post" action="{% url 'tambah_data' 'log_akses' %}">
+                    {% csrf_token %}
+                    {% for field in forms.log_akses %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors|striptags }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan</button>
+                </form>
+            </div>
+            <div class="col-lg-7">
+                <h5>Daftar Log Akses</h5>
+                <div class="table-responsive">
+                <table class="table table-striped table-sm">
+                    <thead><tr><th>ID</th><th>Pengguna</th><th>Aset Data</th><th>Waktu</th><th>Aktivitas</th><th></th></tr></thead>
+                    <tbody>
+                    {% for row in data.log_akses %}
+                        <tr>
+                            <td>{{ row.id_log }}</td>
+                            <td>{{ row.pengguna }}</td>
+                            <td>{{ row.data }}</td>
+                            <td>{{ row.waktu_akses }}</td>
+                            <td>{{ row.jenis_aktivitas }}</td>
+                            <td>
+                                <form method="post" action="{% url 'hapus_data' 'log_akses' row.id_log %}" onsubmit="return confirm('Hapus data ini?');">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6" class="text-muted text-center">Belum ada data.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ================= 5. PERANGKAT ================= #}
+    <div class="tab-pane fade" id="perangkat" role="tabpanel">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <h5>Tambah Perangkat</h5>
+                <form method="post" action="{% url 'tambah_data' 'perangkat' %}">
+                    {% csrf_token %}
+                    {% for field in forms.perangkat %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors|striptags }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan</button>
+                </form>
+            </div>
+            <div class="col-lg-7">
+                <h5>Daftar Perangkat</h5>
+                <div class="table-responsive">
+                <table class="table table-striped table-sm">
+                    <thead><tr><th>ID</th><th>Jenis</th><th>Status Keamanan</th><th>Pengguna</th><th>UMKM</th><th></th></tr></thead>
+                    <tbody>
+                    {% for row in data.perangkat %}
+                        <tr>
+                            <td>{{ row.id_perangkat }}</td>
+                            <td>{{ row.jenis_perangkat }}</td>
+                            <td>{{ row.status_keamanan }}</td>
+                            <td>{{ row.pengguna }}</td>
+                            <td>{{ row.umkm }}</td>
+                            <td>
+                                <form method="post" action="{% url 'hapus_data' 'perangkat' row.id_perangkat %}" onsubmit="return confirm('Hapus data ini?');">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6" class="text-muted text-center">Belum ada data.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ================= 6. KONTROL KEAMANAN ================= #}
+    <div class="tab-pane fade" id="kontrol_keamanan" role="tabpanel">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <h5>Tambah Kontrol Keamanan</h5>
+                <form method="post" action="{% url 'tambah_data' 'kontrol_keamanan' %}">
+                    {% csrf_token %}
+                    {% for field in forms.kontrol_keamanan %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors|striptags }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan</button>
+                </form>
+            </div>
+            <div class="col-lg-7">
+                <h5>Daftar Kontrol Keamanan</h5>
+                <div class="table-responsive">
+                <table class="table table-striped table-sm">
+                    <thead><tr><th>ID</th><th>Jenis Kontrol</th><th>Deskripsi</th><th>Status</th><th>Aset Data</th><th></th></tr></thead>
+                    <tbody>
+                    {% for row in data.kontrol_keamanan %}
+                        <tr>
+                            <td>{{ row.id_kontrol }}</td>
+                            <td>{{ row.jenis_kontrol }}</td>
+                            <td>{{ row.deskripsi }}</td>
+                            <td>{{ row.status }}</td>
+                            <td>{{ row.data }}</td>
+                            <td>
+                                <form method="post" action="{% url 'hapus_data' 'kontrol_keamanan' row.id_kontrol %}" onsubmit="return confirm('Hapus data ini?');">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6" class="text-muted text-center">Belum ada data.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ================= 7. BACKUP ================= #}
+    <div class="tab-pane fade" id="backup" role="tabpanel">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <h5>Tambah Backup</h5>
+                <form method="post" action="{% url 'tambah_data' 'backup' %}">
+                    {% csrf_token %}
+                    {% for field in forms.backup %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors|striptags }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan</button>
+                </form>
+            </div>
+            <div class="col-lg-7">
+                <h5>Daftar Backup</h5>
+                <div class="table-responsive">
+                <table class="table table-striped table-sm">
+                    <thead><tr><th>ID</th><th>Aset Data</th><th>Tanggal</th><th>Lokasi</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    {% for row in data.backup %}
+                        <tr>
+                            <td>{{ row.id_backup }}</td>
+                            <td>{{ row.data }}</td>
+                            <td>{{ row.tanggal_backup }}</td>
+                            <td>{{ row.lokasi_backup }}</td>
+                            <td>{{ row.status }}</td>
+                            <td>
+                                <form method="post" action="{% url 'hapus_data' 'backup' row.id_backup %}" onsubmit="return confirm('Hapus data ini?');">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6" class="text-muted text-center">Belum ada data.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ================= 8. ANCAMAN ================= #}
+    <div class="tab-pane fade" id="ancaman" role="tabpanel">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <h5>Tambah Ancaman</h5>
+                <form method="post" action="{% url 'tambah_data' 'ancaman' %}">
+                    {% csrf_token %}
+                    {% for field in forms.ancaman %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors|striptags }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan</button>
+                </form>
+            </div>
+            <div class="col-lg-7">
+                <h5>Daftar Ancaman</h5>
+                <div class="table-responsive">
+                <table class="table table-striped table-sm">
+                    <thead><tr><th>ID</th><th>Jenis Ancaman</th><th>Tingkat Risiko</th><th></th></tr></thead>
+                    <tbody>
+                    {% for row in data.ancaman %}
+                        <tr>
+                            <td>{{ row.id_ancaman }}</td>
+                            <td>{{ row.jenis_ancaman }}</td>
+                            <td>{{ row.tingkat_risiko }}</td>
+                            <td>
+                                <form method="post" action="{% url 'hapus_data' 'ancaman' row.id_ancaman %}" onsubmit="return confirm('Hapus data ini?');">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="text-muted text-center">Belum ada data.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ================= 9. INSIDEN ================= #}
+    <div class="tab-pane fade" id="insiden" role="tabpanel">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <h5>Tambah Insiden</h5>
+                <form method="post" action="{% url 'tambah_data' 'insiden' %}">
+                    {% csrf_token %}
+                    {% for field in forms.insiden %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors|striptags }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan</button>
+                </form>
+            </div>
+            <div class="col-lg-7">
+                <h5>Daftar Insiden</h5>
+                <div class="table-responsive">
+                <table class="table table-striped table-sm">
+                    <thead><tr><th>ID</th><th>Aset Data</th><th>Ancaman</th><th>Tanggal</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    {% for row in data.insiden %}
+                        <tr>
+                            <td>{{ row.id_insiden }}</td>
+                            <td>{{ row.data }}</td>
+                            <td>{{ row.ancaman }}</td>
+                            <td>{{ row.tanggal }}</td>
+                            <td>{{ row.status_penanganan }}</td>
+                            <td>
+                                <form method="post" action="{% url 'hapus_data' 'insiden' row.id_insiden %}" onsubmit="return confirm('Hapus data ini?');">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6" class="text-muted text-center">Belum ada data.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// Buka tab sesuai anchor di URL (misal setelah redirect dari #aset_data)
+document.addEventListener('DOMContentLoaded', function () {
+    const hash = window.location.hash;
+    if (hash) {
+        const trigger = document.querySelector('button[data-bs-target="' + hash + '"]');
+        if (trigger) {
+            new bootstrap.Tab(trigger).show();
+        }
+    }
+});
+</script>
+{% endblock %}
